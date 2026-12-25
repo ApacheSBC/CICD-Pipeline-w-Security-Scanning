@@ -1,13 +1,47 @@
-import subprocess
-import os
+"""Local scanner-enforcement example. No shell execution or arbitrary file access."""
+import click
 
-# Bandit will flag this — shell injection risk (B602)
-def run_command(user_input):
-    subprocess.call(user_input, shell=True)
+# Synthetic, non-sensitive fixtures intentionally kept in memory.
+_DOCUMENTS = {"welcome.txt": "Pipeline security demonstration.\n"}
+_ACTIONS = {"status": "ready", "version": "1.0"}
 
-# Bandit will flag this — hardcoded password (B105)
-PASSWORD = "supersecret123"
+
+def run_command(action):
+    """Dispatch an allowlisted local action without invoking the operating system."""
+    if action not in _ACTIONS:
+        raise ValueError("Unsupported action")
+    return _ACTIONS[action]
+
 
 def read_file(filename):
-    with open(filename, 'r') as f:
-        return f.read()
+    """Return a known synthetic document; never open a caller-supplied path."""
+    if filename not in _DOCUMENTS:
+        raise ValueError("Unknown document")
+    return _DOCUMENTS[filename]
+
+
+@click.group()
+def cli():
+    """Run the local CI security example."""
+
+
+@cli.command()
+@click.argument("action")
+def command(action):
+    try:
+        click.echo(run_command(action))
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@cli.command()
+@click.argument("filename")
+def read(filename):
+    try:
+        click.echo(read_file(filename), nl=False)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+if __name__ == "__main__":
+    cli()
