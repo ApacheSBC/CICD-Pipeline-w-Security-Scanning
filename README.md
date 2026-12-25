@@ -62,6 +62,6 @@ Fixtures are generated in a temporary directory, never run or installed. A nonze
 
 ## Evidence and limits
 
-See [GitHub Actions](https://github.com/ApacheSBC/CICD-Pipeline-w-Security-Scanning/actions) for actual run results and artifacts. The original demonstration includes historical placeholder strings; the Trivy candidate scan does not inspect Git history or prove historical secret clearance. Advisory results are point-in-time. This is a filesystem scanner exercise, not a container scan, full pen test, SBOM, or deployed service.
+See [GitHub Actions](https://github.com/ApacheSBC/CICD-Pipeline-w-Security-Scanning/actions) for actual run results and artifacts. The original April 2026 demonstration contained an unused hardcoded credential-like value in `app/main.py`. It was removed from the candidate application, and an exact-value comparison across all tracked candidate files confirmed it was absent. Its presence in historical commits is not removed by this change; the filesystem scan does not inspect Git history or establish whether the value was ever reused outside the lab. Any real reused credential must be rotated or revoked. No history rewrite or external incident closure is claimed. Advisory results are point-in-time. This is a filesystem scanner exercise, not a container scan, full pen test, SBOM, or deployed service.
 
 Skills demonstrated: secure Python practices, dependency risk management, SAST, filesystem scanning, security gate enforcement and reproducible scanner verification.
